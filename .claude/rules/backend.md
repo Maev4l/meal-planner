@@ -1,9 +1,15 @@
+---
+paths:
+  - "packages/functions/**"
+  - "packages/infrastructure/**"
+---
+
 # Meal planner backend
 
 ## Design
 
-- Source code: @../packages/functions/api
-- Infrastructure: @../packages/infrastructure (Terraform)
+- Source code: `packages/functions/api`
+- Infrastructure: `packages/infrastructure` (Terraform)
 - The API is an AWS Lambda function, written in Golang
 - The directory structure is vaguely inspired by an hexagonal architecture
 - Data storage is ensured by AWS DynamoDB, with a single table design approach
@@ -27,35 +33,10 @@ so the stable-named PWA app shell never reinstalls a phantom service worker:
 
 #### CloudFront access-log historization
 
-CloudFront standard logging **v2** delivers every request's client IP + metadata to a
-dedicated S3 bucket as Parquet, retained 90 days. Observe-only — no WAF, no query layer.
-
-- **Bucket:** `meal-planner-cloudfront-logs-<account-id>` (eu-central-1, dedicated,
-  `force_destroy = true`, SSE-S3, all public access blocked).
-- **Layout:** Hive date partitions under `raw/app/` — objects land at
-  `raw/app/year=YYYY/month=MM/day=DD/<auto>.parquet`. The base `raw/app` prefix comes from
-  the destination ARN; the partitions come from `s3_delivery_configuration`
-  (`suffix_path = "{yyyy}/{MM}/{dd}"`, `enable_hive_compatible_path = true` — the flag MUST
-  be true; AWS auto-expands the bare placeholders into `year=/month=/day=`, and a literal
-  `year={yyyy}` is rejected while the flag is off). `<auto>.parquet` leaf names are vended
-  by AWS and not controllable.
-- **Retention:** whole-bucket S3 lifecycle rule, `expiration = 90 days`.
-- **Delivery wiring** (`logs.tf`): `aws_cloudwatch_log_delivery_source` (ACCESS_LOGS on
-  `aws_cloudfront_distribution.main`) -> `aws_cloudwatch_log_delivery` ->
-  `aws_cloudwatch_log_delivery_destination` (S3, parquet). All three use
-  `provider = aws.us_east_1` — the CloudFront Logs Delivery API must be called in
-  us-east-1 even though the bucket is in eu-central-1. The delivery `depends_on` the bucket
-  policy (CreateDelivery validates write access at creation).
-- **Fields (14):** `date, time, c-ip, c-country, asn, cs-method, cs-protocol, cs(Host),
-  cs-uri-stem, cs-uri-query, sc-status, x-edge-result-type, x-edge-location,
-  cs(User-Agent)`. `c-country`/`asn` come free with v2 (no IP lookup).
-- **Silent-failure gotcha:** the bucket policy must grant `delivery.logs.amazonaws.com`
-  `s3:PutObject` with `aws:SourceAccount` / `aws:SourceArn` (`...:delivery-source:*`) /
-  `s3:x-amz-acl=bucket-owner-full-control` conditions over a whole-bucket `Resource`. If
-  any condition or the Resource path is wrong, delivery fails with AccessDenied and no
-  logs appear — nothing is surfaced on the distribution.
-
-Design: `docs/superpowers/specs/2026-06-27-cloudfront-access-log-historization-design.md`.
+CloudFront standard logging v2 → dedicated S3 bucket (Parquet, Hive date partitions, 90-day
+lifecycle), wired in `logs.tf` with `provider = aws.us_east_1`. Observe-only. Bucket policy
+mistakes fail silently (no logs, nothing on the distribution). Details and gotchas:
+`docs/infrastructure/cloudfront-access-logs.md`.
 
 ### Cognito Configuration
 
@@ -69,35 +50,12 @@ Design: `docs/superpowers/specs/2026-06-27-cloudfront-access-log-historization-d
 
 ### Slack signup approval
 
-Self-registration raises a Slack "🔐 Access Request" alert (from the
-`user-onboarding` lambda) that now carries **Approve** and **Reject** buttons:
-
-- The alert's `notifications.Message` includes an `Interactive` block —
-  `callbackId` = the user's email, `payload` = the Cognito username, actions
-  `approve` / `reject`. `source` stays `meal-planner-onboard-users`.
-- The platform `alerter` **responder** handles the click (Slack signature +
-  operator allow-list), strips the buttons, and republishes the decision to the
-  **`alerting-responses`** SNS topic (with a `source` message attribute).
-- The new **`user-approval`** lambda subscribes to `alerting-responses`
-  (`filter_policy` on `source = ["meal-planner-onboard-users"]`) and applies the
-  decision: `approve` → `AdminUpdateUserAttributes custom:Approved=true`;
-  `reject` → checks the user's current approval state first; if already
-  approved (via CLI/invite/another admin) the delete is **skipped** and an
-  "ℹ️ Reject Ignored" alert is posted (avoids orphaning DynamoDB data);
-  otherwise `AdminDeleteUser` (a brand-new signup has no DynamoDB data). A
-  Cognito failure publishes a "⚠️ Signup Decision Failed" alert to
-  `alerting-events`; success is silent (the responder already confirmed the
-  click). Reject of an already-deleted user is treated as success.
-- **Prereq:** the platform `alerter` responder is deployed with the Slack
-  **Interactivity → Request URL** set to the CloudFront custom domain
-  `https://platform-slack-responder.isnan.eu/` (NOT the raw `*.lambda-url` URL), the
-  responder Function URL at **`AuthType NONE`** (CloudFront OAC cannot SigV4-sign a POST
-  body to a Lambda Function URL → every Slack POST 403s with `InvalidSignatureException`;
-  fixed in `platform/alerter`), and SSM signing-secret + operator allow-list populated.
-- **Known edge (accepted):** for email/password signups the alert fires at
-  `pre_sign_up` while `custom:Approved=false` is written at `post_confirmation`;
-  an approval clicked in the seconds before the user confirms their email would
-  be overwritten back to false. Realistically the admin approves later.
+Self-registration raises a Slack "Access Request" alert (`user-onboarding` lambda) with
+Approve / Reject buttons. The platform `alerter` responder republishes the click to the
+`alerting-responses` SNS topic; the `user-approval` lambda (filtered on
+`source = meal-planner-onboard-users`) sets `custom:Approved=true` or deletes the user
+(skipped if already approved). Flow, prerequisites and known edges:
+`docs/infrastructure/slack-signup-approval.md`.
 
 ### SSM Parameters (secrets)
 

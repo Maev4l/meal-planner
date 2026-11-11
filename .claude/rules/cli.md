@@ -1,8 +1,13 @@
+---
+paths:
+  - "packages/cli/**"
+---
+
 # Meal planner CLI
 
 ## Design
 
-- Source code: @../packages/cli
+- Source code: `packages/cli`
 - Admin CLI tool written in Golang, using cobra
 - Built for the current platform (not Lambda)
 - Config from JSON file (`--config`, defaults to `config.json` next to binary)
@@ -60,18 +65,3 @@ The CLI uses AWS IAM credentials to access Cognito and DynamoDB directly. Creden
 - `invites list <groupId>` — lists all pending invites for a group (CODE, CREATED BY, CREATED AT, EXPIRES AT)
 - `invites delete <code>` — deletes a specific invite
   - `-f, --force` — skip confirmation prompt
-
-## Tasks
-
-- [x] Scaffold CLI package as yarn workspace
-- [x] Refactor to use AWS SDK directly instead of HTTP API
-- [x] Add `users list` command
-- [x] Add `users inspect` command
-- [x] Add `users delete` command with dry-run
-- [x] Add `groups list` command
-- [x] Add `groups inspect` command
-- [x] Add `groups delete` command with dry-run
-- [ ] Add `invites list` command
-- [ ] Add `invites delete` command
-- [ ] Update `groups inspect` to show invites
-- [ ] Update `groups delete` to include invites

@@ -1,8 +1,13 @@
+---
+paths:
+  - "packages/web-client-v2/**"
+---
+
 # Meal planner front-end
 
 ## Design
 
-- Source code: @../packages/web-client-v2
+- Source code: `packages/web-client-v2`
 - The UI is a React-based PWA (Progressive Web App) styled with **Tailwind CSS v4** (dark-only "Ardoise" chalkboard theme)
 - No MUI / Emotion — replaced entirely by Tailwind utility classes + hand-built primitives (see Components below)
 - Theme tokens defined in `src/index.css` via `@theme` (CSS custom properties); `theme.js` no longer exists
@@ -139,16 +144,6 @@ Hand-built, Tailwind-based primitives replacing MUI:
 | `/settings` | SettingsPage | Required | Identity, Account row, and the version/update foot |
 | `/settings/account` | AccountPage | Required | Change password + sign out |
 | `*` | NotFoundPage | Public | Catch-all for unmatched paths; explains the dead link instead of bouncing to /login |
-
-**Removed route (periphery distill):**
-- `/settings/about` (AboutPage) — deleted. Its crest, two boxed info rows, update button and tagline
-  collapsed into the foot of `SettingsPage`: wordmark, one mono `v<version> · <build>` line, the
-  update button, and "à table.". Nothing was lost; a bookmarked `/settings/about` now hits
-  `NotFoundPage`.
-
-**Removed routes (Ardoise redesign):**
-- `/groups/:groupId/comments` (CommentsPage) — deleted; comments now inline in GroupSchedulePage
-- `/groups/:groupId/:groupName/day/:day` — deleted
 
 ## State Management
 
