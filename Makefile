@@ -4,7 +4,7 @@
 # dependencies; per-package commands are delegated with `make -C` / `yarn --cwd`.
 
 .PHONY: infra-apply infra-output \
-        backend-build backend-deploy \
+        backend-build backend-deploy backend-test-integration \
         frontend-build frontend-sync frontend-invalidate frontend-deploy frontend-serve
 
 # --- Infrastructure ---------------------------------------------------------
@@ -19,6 +19,11 @@ infra-output:
 
 backend-build:
 	$(MAKE) -C packages/functions build
+
+# Unit + integration tests: the Go adapters run against a throwaway local AWS Emulator
+# (Docker), never against real AWS. See packages/functions/Makefile.
+backend-test-integration:
+	$(MAKE) -C packages/functions test-integration
 
 # Build+package the Lambda, then apply infra so the new artifact rolls out.
 backend-deploy:

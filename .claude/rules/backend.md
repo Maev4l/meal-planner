@@ -16,6 +16,43 @@ paths:
 - The members are stored in Cognito
 - An Open API specs is located in the openapi.yaml file
 
+## Testing
+
+- **Unit tests** (`go test ./...`, `make -C packages/functions test`): services and
+  handlers run against in-memory fakes (`services/fakes_test.go`); no AWS, no Docker.
+- **Integration tests** (`make backend-test-integration`, or
+  `make -C packages/functions test-integration`): files `*_integration_test.go` behind
+  the `integration` build tag. The real adapters (`repositories/dynamodb.go`,
+  `cognito.go`, `notifier.go`) and the `user-approval` SNS handler (`makeHandler`) run
+  against **AWS Emulator** (local AWS API emulator) in Docker, Region `eu-central-1`.
+  The target starts a fresh emulator, runs unit + integration tests, and always stops it.
+- No Lambda runtime is involved: the API is a plain Gin server (LWA) and the
+  user-approval handler is called directly with a hand-built `events.SNSEvent`. The
+  API Gateway JWT authorizer and IAM policies are NOT covered (the emulator never
+  denies a request signed with its own keys).
+- Shared harness: `packages/functions/internal/emulatortest` (build-tagged). `Run` is a
+  TestMain body that refuses to run unless `AWS_ENDPOINT_URL` is loopback AND STS
+  returns the emulator account `000000000000` — tests can never write to real AWS.
+  `CreateTable` / `CreateUserPool` mirror `dynamodb.tf` / `cognito.tf`; keep them in
+  sync when the table keys, GSI or Cognito custom attributes change.
+- Adapters read their settings from package vars set at init from the Lambda env
+  (`repositories/env.go`); the in-package TestMain assigns them directly (table name,
+  generated pool id, topic ARN), so no env plumbing or production change is needed.
+- Every test uses fresh random ids, and schedule tests use a far-future week (2030) so
+  TTL can never expire rows mid-test.
+- Emulator image: the generic, shared `aws-emulator` image is owned by the **platform**
+  repository (`github.com/Maev4l/platform`, folder `aws-emulator/`: Dockerfile, build
+  and cleanup logic, README). Refresh it with `make -C <platform>/aws-emulator update`
+  (rebuilds only on a new AWS release; every build keeps Docker's disk usage flat).
+  This repo only runs it: `emulator-up` builds it through the platform Makefile when
+  the image is missing, expecting the platform clone next to this repo
+  (`PLATFORM_DIR` overrides). Never add a Dockerfile or build logic for it here.
+  Per-run config/credentials/CA land in `packages/functions/.aws-emulator/`
+  (gitignored). Mount the parent folder, never the per-port folder (Docker Desktop
+  bind-mount root rejects the emulator's chmod 700 → "Operation not permitted").
+- Real AWS credentials are stripped from the test environment (`EMULATOR_ENV` in the
+  functions Makefile), including `AWS_ACCOUNT_ID`.
+
 ## Infrastructure
 
 - Domain: `meal-planner.isnan.eu`

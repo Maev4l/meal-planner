@@ -33,3 +33,6 @@ packages/functions/api/.env.local
 #     || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 dev-harness.html
 dev-harness.jsx
+
+# Per-run AWS Emulator files (config, credentials, CA): regenerated on every start.
+.aws-emulator/
