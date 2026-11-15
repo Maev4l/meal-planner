@@ -26,7 +26,7 @@ const InviteAction = ({ icon, label, onClick, danger, className = '' }) => (
   <button
     onClick={onClick}
     aria-label={label}
-    className={`relative w-[34px] h-[34px] rounded-[9px] grid place-items-center bg-transparent border border-transparent text-chalk-dim cursor-pointer transition active:scale-95 after:absolute after:content-[''] after:-inset-[7px]
+    className={`relative w-[34px] h-[34px] rounded-[9px] grid place-items-center bg-transparent border border-transparent text-chalk-dim cursor-pointer transition active:duration-0 active:scale-95 after:absolute after:content-[''] after:-inset-[7px]
       ${danger ? 'hover:text-red hover:border-red/40 hover:bg-red/[0.08]' : 'hover:text-chalk hover:border-line hover:bg-chalk/[0.07]'} ${className}`}
   >
     <Icon name={icon} className="w-4 h-4" />

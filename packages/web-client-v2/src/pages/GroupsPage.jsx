@@ -23,7 +23,7 @@ const GroupRow = ({ group, onOpen, onSettings }) => {
   const avatarColors = colorsForNames(members.map((m) => m.memberName));
   return (
     <div className="flex items-center gap-4 py-[18px] border-b border-dashed border-chalk-faint">
-      <button onClick={onOpen} className="group flex items-center gap-4 flex-1 min-w-0 text-left bg-transparent border-0 cursor-pointer transition active:scale-[0.98]">
+      <button onClick={onOpen} className="group flex items-center gap-4 flex-1 min-w-0 text-left bg-transparent border-0 cursor-pointer transition active:duration-0 active:scale-[0.98]">
         <span className="flex-none w-[52px] h-[52px] rounded-[14px] grid place-items-center font-hand font-bold text-[30px] text-slate-0 -rotate-3"
           style={{ background: colorForName(group.groupName) }}>{initialsOf(group.groupName)}</span>
         <span className="min-w-0">
@@ -48,7 +48,7 @@ const GroupRow = ({ group, onOpen, onSettings }) => {
       </button>
       {/* Gear goes directly to settings — no intermediate action sheet */}
       <button onClick={onSettings} aria-label={`${group.groupName} settings`}
-        className="relative flex-none w-9 h-9 rounded-full grid place-items-center text-chalk-dim bg-transparent border-0 cursor-pointer transition active:scale-95 hover:text-chalk hover:bg-chalk/[0.07] after:absolute after:content-[''] after:-inset-[6px]">
+        className="relative flex-none w-9 h-9 rounded-full grid place-items-center text-chalk-dim bg-transparent border-0 cursor-pointer transition active:duration-0 active:scale-95 hover:text-chalk hover:bg-chalk/[0.07] after:absolute after:content-[''] after:-inset-[6px]">
         <Icon name="gear" className="w-6 h-6" />
       </button>
     </div>

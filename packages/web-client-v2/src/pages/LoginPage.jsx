@@ -78,7 +78,7 @@ const LoginPage = () => {
           "Already have an account?" line on SignUpPage. */}
       <div className="text-center mt-5 text-[12.5px] text-chalk-dim">
         New here?{' '}
-        <Link to="/signup" className="inline-block px-2 py-3.5 -my-2 text-coral font-semibold no-underline transition active:scale-95">
+        <Link to="/signup" className="inline-block px-2 py-3.5 -my-2 text-coral font-semibold no-underline transition active:duration-0 active:scale-95">
           Create account
         </Link>
       </div>

@@ -533,7 +533,9 @@ no skeleton screen in this system.
 - **Do** make "not eating" red and explicit. The Never-Grey Rule: only the past may be dimmed.
 - **Do** keep coral as the only pressable colour and mustard as a marking colour.
 - **Do** give every tappable element `active:scale-[0.93–0.98]` — it is the only motion budget the
-  system has.
+  system has. The press lands instantly and only the release eases: an element that carries
+  `transition` also carries `active:duration-0`, or the scale eases in over 150ms and a quick tap
+  lifts before anything moved.
   iOS shows `:active` only under a touch listener, so `main.jsx` adds one passive no-op
   `touchstart` on the document; without it the press can silently never show on an iPhone.
 - **Do** give every tappable element a hit area of at least 48×48px — Android's 48dp minimum, which

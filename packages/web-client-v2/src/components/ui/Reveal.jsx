@@ -10,7 +10,7 @@ const Reveal = ({ shown, onToggle }) => (
     onClick={onToggle}
     aria-label={shown ? 'Hide password' : 'Show password'}
     aria-pressed={shown}
-    className="relative flex-none grid place-items-center w-11 h-11 -mr-2 after:absolute after:content-[''] after:-inset-[2px] bg-transparent border-0 text-chalk-dim hover:text-chalk cursor-pointer transition active:scale-90"
+    className="relative flex-none grid place-items-center w-11 h-11 -mr-2 after:absolute after:content-[''] after:-inset-[2px] bg-transparent border-0 text-chalk-dim hover:text-chalk cursor-pointer transition active:duration-0 active:scale-90"
   >
     <Icon name={shown ? 'eye' : 'eye-off'} className="w-[18px] h-[18px]" />
   </button>

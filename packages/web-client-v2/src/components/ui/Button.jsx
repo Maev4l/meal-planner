@@ -2,8 +2,14 @@
 // Every variant carries a border, so all three measure the same height — the filled
 // primary used to come out 50px against 52px for the outlined ones, visible wherever
 // they stack (which is every sheet and the login screen).
+//
+// `active:duration-0`: `transition` also animates transform, so without it the press scale
+// eased in over 150ms and a quick tap could lift before the button visibly moved — the tap
+// read as missed. Zero while :active makes the press land on the frame the finger does; the
+// release still eases back at the normal duration, which is how a native button behaves.
+// Every `transition active:scale-*` control in the app carries the same pair.
 const BASE =
-  'w-full flex items-center justify-center gap-2 font-body font-bold uppercase tracking-[0.1em] text-[13px] py-[15px] rounded-[14px] border cursor-pointer transition active:scale-[0.98] disabled:pointer-events-none';
+  'w-full flex items-center justify-center gap-2 font-body font-bold uppercase tracking-[0.1em] text-[13px] py-[15px] rounded-[14px] border cursor-pointer transition active:duration-0 active:scale-[0.98] disabled:pointer-events-none';
 
 const VARIANTS = {
   primary: 'bg-coral border-coral text-[#221311] hover:brightness-105',

@@ -17,7 +17,7 @@ const Row = ({ title, sub, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="w-full flex items-center gap-3 py-4 bg-transparent border-0 border-b border-line text-left cursor-pointer transition active:scale-[0.99] hover:bg-chalk/[0.03]"
+    className="w-full flex items-center gap-3 py-4 bg-transparent border-0 border-b border-line text-left cursor-pointer transition active:duration-0 active:scale-[0.99] hover:bg-chalk/[0.03]"
   >
     <span className="flex-1 min-w-0">
       <span className="block text-[15px] font-semibold text-chalk">{title}</span>

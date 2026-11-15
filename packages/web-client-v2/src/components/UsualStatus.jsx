@@ -39,7 +39,7 @@ const UsualStatus = ({ schedule, usual, days, onReset, busy }) => {
         type="button"
         onClick={onReset}
         disabled={busy}
-        className="flex-none min-h-12 px-3.5 rounded-[12px] border border-line bg-transparent text-chalk-dim font-body font-bold text-[10.5px] tracking-[0.12em] uppercase cursor-pointer transition hover:text-chalk hover:border-chalk-dim active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
+        className="flex-none min-h-12 px-3.5 rounded-[12px] border border-line bg-transparent text-chalk-dim font-body font-bold text-[10.5px] tracking-[0.12em] uppercase cursor-pointer transition hover:text-chalk hover:border-chalk-dim active:duration-0 active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
       >
         Reset week
       </button>
