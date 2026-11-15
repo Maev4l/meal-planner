@@ -143,7 +143,7 @@ const GroupSchedulePage = () => {
         right={
           // The accessible name starts with the visible text so voice control ("tap My usual") matches.
           <button type="button" aria-label="My usual week" onClick={() => navigate(`/groups/${groupId}/${groupName}/default`)}
-            className="flex-none min-h-[44px] px-3 rounded-[12px] border border-line bg-transparent text-chalk-dim font-body font-bold text-[10.5px] leading-none tracking-[0.12em] uppercase cursor-pointer transition hover:text-chalk hover:border-chalk-dim active:scale-95">
+            className="flex-none min-h-12 px-3 rounded-[12px] border border-line bg-transparent text-chalk-dim font-body font-bold text-[10.5px] leading-none tracking-[0.12em] uppercase cursor-pointer transition hover:text-chalk hover:border-chalk-dim active:scale-95">
             My usual
           </button>
         }
@@ -152,7 +152,7 @@ const GroupSchedulePage = () => {
         <div className="flex gap-1.5 bg-chalk/[0.06] border border-line p-1.5 rounded-[14px] mb-[18px]">
           {[['personal', 'My week'], ['everyone', 'Everyone']].map(([v, label]) => (
             <button key={v} onClick={() => setView(v)} aria-pressed={view === v}
-              className={`flex-1 border-0 cursor-pointer font-body font-semibold text-[12.5px] py-2.5 rounded-[10px] transition active:scale-[0.96] ${view === v ? 'bg-chalk text-slate-0' : 'bg-transparent text-chalk-dim'}`}>
+              className={`flex-1 border-0 cursor-pointer font-body font-semibold text-[12.5px] min-h-12 rounded-[10px] transition active:scale-[0.96] ${view === v ? 'bg-chalk text-slate-0' : 'bg-transparent text-chalk-dim'}`}>
               {label}
             </button>
           ))}

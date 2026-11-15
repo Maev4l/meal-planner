@@ -170,7 +170,7 @@ carries every instruction — and colour is rationed hard: one warm accent for a
 secondary marks, and a green/red pair that means one thing only.
 
 The density is generous rather than tight. This is a phone app used one-handed in a hallway for
-about eight seconds, so tap targets are large (54–74px meal tiles, 40px icon buttons), text is
+about eight seconds, so tap targets are large (54–74px meal tiles, 40px icon buttons carrying a 48px hit area), text is
 never smaller than 9px and anything that small is uppercase and letter-spaced to stay readable.
 The redesign this system replaced was generic soft-Material: floating drop-shadow cards, gradient
 app bars, blurred gradient blobs. Those are the confirmed anti-references, and their absence is
@@ -427,7 +427,7 @@ task rather than completing this one — is a text link, not a third slab.
   optional 11px/0.2em uppercase sub-line, an optional leading slot (back) and trailing slots
   (actions), icon buttons by default. **One exception:** an action users must *find* rather than
   recognise gets a text label — the schedule's **My usual** button: text only, 10.5px/0.12em
-  uppercase in a 12px-radius hairline outline (44px tall, chalk-dim). Never coral: it is a way in, not
+  uppercase in a 12px-radius hairline outline (48px tall, chalk-dim). Never coral: it is a way in, not
   the screen's action. No glyph: none tested at 18px said "recurring week".
 - **Bottom nav:** fixed, 74px + safe-area, `slate-0/90` with `backdrop-blur-md` and a top hairline.
   Two tabs, each a 20px chalk icon over a 10px/0.12em uppercase label; active is full chalk,
@@ -536,6 +536,11 @@ no skeleton screen in this system.
   system has.
   iOS shows `:active` only under a touch listener, so `main.jsx` adds one passive no-op
   `touchstart` on the document; without it the press can silently never show on an iPhone.
+- **Do** give every tappable element a hit area of at least 48×48px — Android's 48dp minimum, which
+  also clears iOS's 44pt. A smaller visible mark carries the rest as an invisible `::after` inset
+  (34px marks take `-inset-[7px]`, 36px take `-inset-[6px]`). The one exception is the Everyone
+  board's day columns: seven to a row with no horizontal scroll (the Whole-Week Rule) leaves them
+  ~44px wide on a 375px phone, and adjacent targets cannot expand into each other.
 - **Do** pad for the notch: `pt-[max(1rem,env(safe-area-inset-top))]` on bars,
   `env(safe-area-inset-bottom)` on the nav and every sheet.
 - **Do** draw new icons as stroked SVG through the shared `#chalk` displacement filter, and reduce

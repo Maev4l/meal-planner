@@ -20,13 +20,13 @@ const SectionLabel = ({ children, danger }) => (
 );
 
 // One invite-row action. The visible mark stays 34px; an invisible ::after inset
-// carries the touch target out to 44px, so the chalk stays small and the thumb
-// still lands.
+// carries the touch target out to 48px — Android's 48dp minimum, which also clears
+// iOS's 44pt — so the chalk stays small and the thumb still lands.
 const InviteAction = ({ icon, label, onClick, danger, className = '' }) => (
   <button
     onClick={onClick}
     aria-label={label}
-    className={`relative w-[34px] h-[34px] rounded-[9px] grid place-items-center bg-transparent border border-transparent text-chalk-dim cursor-pointer transition active:scale-95 after:absolute after:content-[''] after:-inset-[6px]
+    className={`relative w-[34px] h-[34px] rounded-[9px] grid place-items-center bg-transparent border border-transparent text-chalk-dim cursor-pointer transition active:scale-95 after:absolute after:content-[''] after:-inset-[7px]
       ${danger ? 'hover:text-red hover:border-red/40 hover:bg-red/[0.08]' : 'hover:text-chalk hover:border-line hover:bg-chalk/[0.07]'} ${className}`}
   >
     <Icon name={icon} className="w-4 h-4" />

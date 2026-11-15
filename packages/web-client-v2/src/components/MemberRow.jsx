@@ -18,7 +18,7 @@ const MemberRow = ({ name, color, isAdmin, isYou, onRemove }) => (
     </div>
     {onRemove && (
       <button onClick={onRemove} aria-label={`Remove ${name}`}
-        className="relative w-[34px] h-[34px] rounded-[9px] grid place-items-center text-chalk-dim bg-transparent border border-transparent cursor-pointer transition active:scale-95 hover:text-red hover:border-red/40 hover:bg-red/[0.08] after:absolute after:content-[''] after:-inset-[6px]">
+        className="relative w-[34px] h-[34px] rounded-[9px] grid place-items-center text-chalk-dim bg-transparent border border-transparent cursor-pointer transition active:scale-95 hover:text-red hover:border-red/40 hover:bg-red/[0.08] after:absolute after:content-[''] after:-inset-[7px]">
         <Icon name="trash" className="w-[17px] h-[17px]" />
       </button>
     )}

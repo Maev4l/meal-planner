@@ -96,7 +96,7 @@ Hand-built, Tailwind-based primitives replacing MUI:
 - `Button` — primary / secondary / danger variants
 - `IconButton` — icon-only button
 - `Spinner` — loading indicator
-- `Reveal` — password show/hide eye toggle, 44px hit area; shared by LoginPage and AccountPage so the same control is never an icon on one screen and the word "show" on another
+- `Reveal` — password show/hide eye toggle, 44px box with a 48px hit area; shared by LoginPage and AccountPage so the same control is never an icon on one screen and the word "show" on another
 - `Field` — labelled input wrapper
 - `Textarea` — multiline text input
 - `Card` — surface container
