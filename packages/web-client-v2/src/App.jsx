@@ -56,7 +56,7 @@ const App = () => {
     <PWAProvider>
       <ToastProvider>
       <ChalkSprite />
-      <div className={`mx-auto w-full max-w-md min-h-dvh ${isAuthenticated && isApproved ? 'pb-[90px]' : ''}`}>
+      <div className={`mx-auto w-full max-w-md min-h-dvh ${isAuthenticated && isApproved ? 'pb-[calc(90px+env(safe-area-inset-bottom))]' : ''}`}>
         <SchedulesProvider>
           <PendingInviteHandler />
           <Routes>

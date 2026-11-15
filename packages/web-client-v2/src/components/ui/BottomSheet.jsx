@@ -50,7 +50,7 @@ const BottomSheet = ({ open, onClose, label, initialFocus, children }) => {
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative bg-slate-2 rounded-t-[22px] border-t border-line px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 max-h-[80vh] overflow-y-auto animate-[rise_0.16s_ease-out] motion-reduce:animate-none outline-none"
+        className="relative bg-slate-2 rounded-t-[22px] border-t border-line px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 max-h-[80dvh] overflow-y-auto overscroll-contain animate-[rise_0.16s_ease-out] motion-reduce:animate-none outline-none"
         role="dialog"
         aria-modal="true"
         aria-label={label}

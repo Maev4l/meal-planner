@@ -299,12 +299,22 @@ from card stacks.
 The shell is three fixed parts: a **sticky top bar** that fades from `slate-0` to transparent over
 its bottom 28% (so content scrolls under it rather than colliding with it), the **scrolling
 content**, and a **fixed bottom nav** 74px tall plus safe-area inset. The content column reserves
-90px of bottom padding for the nav. Transient overlays (toast, update prompt) sit at 96px from the
-bottom, clear of it.
+90px **plus the bottom inset** for the nav, and transient overlays (toast, update prompt) sit 96px
+**plus the bottom inset** from the bottom — the nav grows by the inset, so a bare 90/96px left the
+last row and the toast under it on a phone with a home indicator.
+
+The document scrolls, but it **never over-scrolls**: `html` and `body` take
+`overscroll-behavior: none`, so the board does not rubber-band past its ends (top bar and all) on
+iOS and Chrome's page pull-to-refresh never fires. Refresh is the schedule screens' own
+pull-to-refresh, which drives the gesture itself. `touch-action: manipulation` drops double-tap
+zoom and keeps pinch-zoom. Bottom sheets scroll with `overscroll-contain`, so a flick inside a sheet
+never moves the board behind it. Buttons and links take `user-select: none` and
+`-webkit-touch-callout: none` (no iOS link preview or text selection on a long press); fields stay
+selectable, which iOS standalone needs in order to focus them.
 
 Safe-area handling is not optional: the top bar pads `max(1rem, env(safe-area-inset-top))`, the
-bottom nav and every bottom sheet pad `env(safe-area-inset-bottom)`, and the document declares
-`viewport-fit=cover`. Lists are separated by hairlines, not gaps — a group row is 18px of padding
+bottom nav and every bottom sheet pad `env(safe-area-inset-bottom)`, `body` pads the left and right
+insets (the notch moves to a side in landscape), and the document declares `viewport-fit=cover`. Lists are separated by hairlines, not gaps — a group row is 18px of padding
 over a dashed rule, a roster row is 12px over a solid one.
 
 ### Named Rules
@@ -524,6 +534,8 @@ no skeleton screen in this system.
 - **Do** keep coral as the only pressable colour and mustard as a marking colour.
 - **Do** give every tappable element `active:scale-[0.93–0.98]` — it is the only motion budget the
   system has.
+  iOS shows `:active` only under a touch listener, so `main.jsx` adds one passive no-op
+  `touchstart` on the document; without it the press can silently never show on an iPhone.
 - **Do** pad for the notch: `pt-[max(1rem,env(safe-area-inset-top))]` on bars,
   `env(safe-area-inset-bottom)` on the nav and every sheet.
 - **Do** draw new icons as stroked SVG through the shared `#chalk` displacement filter, and reduce

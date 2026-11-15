@@ -87,7 +87,7 @@ const SignUpPage = () => {
 
       <div className="text-center mt-5 text-[12.5px] text-chalk-dim">
         Already have an account?{' '}
-        <Link to="/login" className="inline-block px-2 py-3.5 -my-2 text-coral font-semibold no-underline">
+        <Link to="/login" className="inline-block px-2 py-3.5 -my-2 text-coral font-semibold no-underline transition active:scale-95">
           Sign in
         </Link>
       </div>

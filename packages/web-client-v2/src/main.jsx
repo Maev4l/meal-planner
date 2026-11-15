@@ -18,6 +18,12 @@ import App from './App';
 import { config } from './config';
 import { AuthProvider } from './contexts/AuthContext';
 
+// iOS Safari applies `:active` on touch only to elements under a touch listener. Every
+// tappable element's press feedback is an `active:scale-*`, so without one it can silently
+// never show on an iPhone. One passive no-op on the document covers everything, including
+// anything rendered outside React's root; passive, so it can never delay scrolling.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 Amplify.configure({
   Auth: {
     Cognito: {
