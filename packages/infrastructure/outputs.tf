@@ -12,12 +12,12 @@ output "cognito_user_pool_client_id" {
 
 output "cloudfront_distribution_id" {
   description = "ID of the CloudFront distribution for cache invalidation"
-  value       = aws_cloudfront_distribution.main.id
+  value       = module.webclient.distribution_id
 }
 
 output "webclient_bucket" {
   description = "S3 bucket name for web client deployment"
-  value       = aws_s3_bucket.webclient.id
+  value       = module.webclient.bucket_name
 }
 
 output "region" {

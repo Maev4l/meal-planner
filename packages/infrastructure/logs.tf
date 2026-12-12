@@ -106,10 +106,12 @@ resource "aws_s3_bucket_policy" "cloudfront_logs" {
 # logs land as Parquet in S3.
 
 resource "aws_cloudwatch_log_delivery_source" "cloudfront" {
-  provider     = aws.us_east_1
-  name         = "meal-planner-cloudfront"
-  log_type     = "ACCESS_LOGS"
-  resource_arn = aws_cloudfront_distribution.main.arn
+  provider = aws.us_east_1
+  name     = "meal-planner-cloudfront"
+  log_type = "ACCESS_LOGS"
+  # Built by hand because the module exposes no ARN. It must equal the real ARN exactly:
+  # any other value replaces the log source.
+  resource_arn = "arn:aws:cloudfront::${local.account_id}:distribution/${module.webclient.distribution_id}"
 }
 
 resource "aws_cloudwatch_log_delivery_destination" "cloudfront_s3" {
