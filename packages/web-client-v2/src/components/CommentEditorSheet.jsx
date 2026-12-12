@@ -14,13 +14,18 @@ const CommentEditorSheet = ({ open, onClose, day, dayIndex, year, week, groupId,
   const [dinner, setDinner] = useState('');
   const initial = useRef({ lunch: '', dinner: '' });
 
+  // Seed the fields only when the sheet opens on a day. A successful save updates
+  // `allComments` in the parent; re-seeding on that change wiped whatever was typed
+  // in the other field while the request was in flight.
+  const commentsRef = useRef(allComments);
+  useEffect(() => { commentsRef.current = allComments; }, [allComments]);
   useEffect(() => {
     if (!open) return;
-    const c = allComments?.[day] ?? { lunch: '', dinner: '' };
+    const c = commentsRef.current?.[day] ?? { lunch: '', dinner: '' };
     setLunch(c.lunch ?? '');
     setDinner(c.dinner ?? '');
     initial.current = { lunch: c.lunch ?? '', dinner: c.dinner ?? '' };
-  }, [open, day, allComments]);
+  }, [open, day]);
 
   const fullDate = open
     ? fullDateOf(year, week, dayIndex)
