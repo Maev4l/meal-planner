@@ -71,10 +71,11 @@ stable-named PWA app shell never reinstalls a phantom service worker:
   response-headers policy
 - Content-hashed `/assets/*`: `public, max-age=31536000, immutable`, from a viewer-response
   function on 2xx only, so a 403 for a missing asset is never pinned in browsers
-- `/sw.js` and `index.html` are cached at the edge, so every deploy must invalidate `/*`:
-  never ship with `make frontend-sync` alone
-- Deploy invalidates `/*` (`make frontend-invalidate`)
-- Client polls `registration.update()` hourly + on `visibilitychange` (`UpdatePrompt.jsx`)
+- `make frontend-sync` uploads everything outside `/assets/*` with `Cache-Control: no-cache`
+  on the S3 object, so edges revalidate the shell by themselves. Order matters: new assets,
+  then the shell, then removal of old assets
+- Deploy also invalidates `/*` (`make frontend-invalidate`), as a second safety
+- Client polls `registration.update()` hourly + on `visibilitychange` (`PWAContext.jsx`)
 
 #### CloudFront access-log historization
 

@@ -36,8 +36,18 @@ backend-deploy:
 frontend-build: infra-output
 	yarn --cwd packages/web-client-v2 build
 
+# Three passes, so a deploy never exposes a shell that points to missing assets:
+#   1. new hashed assets  2. the app shell that references them  3. removal of old assets.
+# The shell carries no-cache at the origin: edges then revalidate it by themselves, so a
+# failed or forgotten invalidation cannot hide an update from installed PWAs for a day.
 frontend-sync:
-	aws s3 sync packages/web-client-v2/dist s3://$$(terraform -chdir=packages/infrastructure output -raw webclient_bucket) --delete
+	@set -e; \
+	dist=packages/web-client-v2/dist; \
+	bucket=s3://$$(terraform -chdir=packages/infrastructure output -raw webclient_bucket); \
+	set -x; \
+	aws s3 sync $$dist/assets $$bucket/assets $(SYNC_FLAGS); \
+	aws s3 sync $$dist $$bucket --exclude 'assets/*' --cache-control no-cache --delete $(SYNC_FLAGS); \
+	aws s3 sync $$dist/assets $$bucket/assets --delete $(SYNC_FLAGS)
 
 frontend-invalidate:
 	aws cloudfront create-invalidation --path '/*' --distribution-id $$(terraform -chdir=packages/infrastructure output -raw cloudfront_distribution_id)
