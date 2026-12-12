@@ -14,9 +14,8 @@ import (
 )
 
 /*
-DISCLAIMER: Do not return HTTP status 400, 403 or 403.
-The web client and the API use the same Cloudfront distribution, which has been configured to
-redirect to the webclient index.html page in case of these HTTP status codes.
+The web client and the API share one CloudFront distribution, but it maps no error status to
+index.html: every API status code reaches the client unchanged, so return the accurate one.
 */
 
 type HTTPHandler struct {

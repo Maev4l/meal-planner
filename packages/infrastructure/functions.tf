@@ -49,9 +49,8 @@ module "api" {
 module "api_trigger" {
   source = "github.com/Maev4l/terraform-modules//modules/lambda-trigger-apigw?ref=v2.0.1"
 
-  # api_name produces "meal-planner-api-http-api" — byte-identical to the v1.6.0
-  # default (which was "${function_name}-http-api"). Keeping this value avoids
-  # API Gateway rename/recreation.
+  # The module names the API "<api_name>-http-api". Changing this value renames the
+  # live API Gateway.
   api_name = "meal-planner-api"
 
   cors                         = false
@@ -64,8 +63,8 @@ module "api_trigger" {
     audience = [aws_cognito_user_pool_client.meal_planner.id]
   }
 
-  # v1.7.1 supports multiple integrations behind one HTTP API. Single entry "api"
-  # for now; key becomes part of state addresses (see state mv in Task 4).
+  # The key is part of the Terraform state address: renaming it recreates the
+  # integration, its routes and the Lambda permission.
   integrations = {
     api = {
       function_name = module.api.function_name
