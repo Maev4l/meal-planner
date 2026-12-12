@@ -14,6 +14,14 @@ const BottomSheet = ({ open, onClose, label, initialFocus, children }) => {
   const panelRef = useRef(null);
   const restoreTo = useRef(null);
 
+  // Callers pass a fresh `onClose` on most renders (the note editor's changes with
+  // every character typed). Reading it through a ref keeps it out of the focus
+  // effect below: as a dependency, each keystroke tore that effect down and moved
+  // focus out of the field, which closed the phone keyboard and triggered the
+  // save-on-blur after a single character.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
     restoreTo.current = document.activeElement;
@@ -25,7 +33,7 @@ const BottomSheet = ({ open, onClose, label, initialFocus, children }) => {
     (initialFocus?.current ?? panel)?.focus();
 
     const onKey = (e) => {
-      if (e.key === 'Escape') { onClose(); return; }
+      if (e.key === 'Escape') { onCloseRef.current(); return; }
       if (e.key !== 'Tab' || !panel) return;
       const items = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
       if (!items.length) { e.preventDefault(); return; }
@@ -41,7 +49,7 @@ const BottomSheet = ({ open, onClose, label, initialFocus, children }) => {
       document.body.style.overflow = '';
       restoreTo.current?.focus?.();
     };
-  }, [open, onClose, initialFocus]);
+  }, [open, initialFocus]);
 
   if (!open) return null;
   return (
