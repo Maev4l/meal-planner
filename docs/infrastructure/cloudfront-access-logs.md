@@ -14,8 +14,10 @@ dedicated S3 bucket as Parquet, retained 90 days. Observe-only — no WAF, no qu
   by AWS and not controllable.
 - **Retention:** whole-bucket S3 lifecycle rule, `expiration = 90 days`.
 - **Delivery wiring** (`logs.tf`): `aws_cloudwatch_log_delivery_source` (ACCESS_LOGS on
-  `aws_cloudfront_distribution.main`) -> `aws_cloudwatch_log_delivery` ->
-  `aws_cloudwatch_log_delivery_destination` (S3, parquet). All three use
+  the `module.webclient` distribution) -> `aws_cloudwatch_log_delivery` ->
+  `aws_cloudwatch_log_delivery_destination` (S3, parquet). The module exposes no
+  distribution ARN, so `logs.tf` builds it from `distribution_id`; any other value would
+  replace the log source. All three use
   `provider = aws.us_east_1` — the CloudFront Logs Delivery API must be called in
   us-east-1 even though the bucket is in eu-central-1. The delivery `depends_on` the bucket
   policy (CreateDelivery validates write access at creation).

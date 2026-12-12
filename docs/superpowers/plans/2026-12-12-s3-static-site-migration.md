@@ -64,7 +64,7 @@ check /sw.js          200 'cache-control: no-cache' 'immutable'
 check "$asset"        200 'cache-control: public, max-age=31536000, immutable' 'no-cache'
 check /assets/nope.js 403 'content-type: application/xml' 'immutable'
 check /api/groups     401 'content-type: application/json' 'text/html'
-[ -n "$(dig +short AAAA meal-planner.isnan.eu)" ] && echo "ok   AAAA" || { echo "FAIL AAAA"; fail=1; }
+[ -n "$(dig +short AAAA meal-planner.isnan.eu @ns-421.awsdns-52.com)" ] && echo "ok   AAAA" || { echo "FAIL AAAA"; fail=1; }
 exit $fail
 ```
 

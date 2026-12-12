@@ -58,13 +58,21 @@ paths:
 - Domain: `meal-planner.isnan.eu`
 - CloudFront serves both frontend (S3) and API (`/api/*` -> API Gateway)
 - Terraform modules from `github.com/Maev4l/terraform-modules`
+- Hosting (S3 bucket, distribution, A/AAAA records) comes from the `s3-static-site` module
+  (`webclient.tf`). API Gateway is one of its `additional_origins`. SPA deep links are
+  rewritten by its CloudFront Function (`spa_routing = "function"`), never by an error
+  mapping, which would turn API errors into a 200 `index.html`.
 
 #### Cache-Control (PWA update correctness)
 
-Response-headers policies (`cloudfront.tf`) set the `Cache-Control` the browser sees,
-so the stable-named PWA app shell never reinstalls a phantom service worker:
-- App shell (default behavior + `/sw.js`): `no-cache` (always revalidate)
-- Content-hashed `/assets/*`: `public, max-age=31536000, immutable`
+The module's `pwa_cache_headers = true` sets the `Cache-Control` the browser sees, so the
+stable-named PWA app shell never reinstalls a phantom service worker:
+- App shell (default behavior, `/sw.js` included): `no-cache` (always revalidate), from a
+  response-headers policy
+- Content-hashed `/assets/*`: `public, max-age=31536000, immutable`, from a viewer-response
+  function on 2xx only, so a 403 for a missing asset is never pinned in browsers
+- `/sw.js` and `index.html` are cached at the edge, so every deploy must invalidate `/*`:
+  never ship with `make frontend-sync` alone
 - Deploy invalidates `/*` (`make frontend-invalidate`)
 - Client polls `registration.update()` hourly + on `visibilitychange` (`UpdatePrompt.jsx`)
 
@@ -102,6 +110,7 @@ Google OAuth credentials stored in SSM Parameter Store:
 
 ### Terraform Files
 
+- `webclient.tf` — Web client hosting (`s3-static-site` module) and `/api/*` routing
 - `cognito.tf` — User pool, client, domain, Google identity provider
 - `route53.tf` — DNS records including `meal-planner-auth.isnan.eu`
 - `ssm.tf` — Data sources for Google OAuth secrets

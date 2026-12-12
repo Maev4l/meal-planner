@@ -30,35 +30,3 @@ module "webclient" {
     certificate_arn = data.aws_acm_certificate.wildcard_isnan.arn
   }
 }
-
-# The module adopts the live resources instead of recreating them: a new bucket or
-# distribution would mean downtime.
-moved {
-  from = aws_s3_bucket.webclient
-  to   = module.webclient.aws_s3_bucket.this
-}
-
-moved {
-  from = aws_s3_bucket_public_access_block.webclient
-  to   = module.webclient.aws_s3_bucket_public_access_block.this
-}
-
-moved {
-  from = aws_s3_bucket_policy.webclient
-  to   = module.webclient.aws_s3_bucket_policy.this
-}
-
-moved {
-  from = aws_cloudfront_distribution.main
-  to   = module.webclient.aws_cloudfront_distribution.this
-}
-
-moved {
-  from = aws_route53_record.meal_planner_ipv4
-  to   = module.webclient.aws_route53_record.this[0]
-}
-
-moved {
-  from = aws_route53_record.meal_planner_ipv6
-  to   = module.webclient.aws_route53_record.ipv6[0]
-}
