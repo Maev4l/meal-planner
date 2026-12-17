@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/lestrrat-go/jwx/jwt"
+	"github.com/lestrrat-go/jwx/v3/jwt"
 	"github.com/rs/zerolog/log"
 	"isnan.eu/meal-planner/functions/api/internal/core/domain"
 )
@@ -18,39 +18,55 @@ type tokenInfo struct {
 	approved bool
 }
 
+// claimString reads a claim as a string. Cognito custom attributes can arrive
+// as JSON strings or booleans ("custom:Approved"), so any type is accepted and
+// formatted, rather than asserting a string and silently losing a bool.
+func claimString(token jwt.Token, name string) (string, bool) {
+	var v any
+	if err := token.Get(name, &v); err != nil {
+		return "", false
+	}
+	return fmt.Sprintf("%v", v), true
+}
+
 func parseAuthHeader(raw string) *tokenInfo {
 
 	var info tokenInfo
 
-	token, _ := jwt.Parse([]byte(raw))
-
-	// User ID from custom:Id claim (no normalization needed)
-	id, exists := token.Get("custom:Id")
-	if exists {
-		info.userId = fmt.Sprintf("%v", id)
+	// The signature and expiry are already checked at the edge by the API Gateway
+	// JWT authorizer, and the Lambda holds no Cognito key: jwt.Parse would reject
+	// every token for lack of one, so the claims are only decoded here.
+	token, err := jwt.ParseInsecure([]byte(raw))
+	if err != nil {
+		// An unreadable token yields an empty, unapproved identity: the caller is
+		// refused instead of the handler dereferencing a nil token.
+		log.Warn().Err(err).Msg("Could not parse the Authorization token.")
+		return &info
 	}
 
-	username, exists := token.Get("cognito:username")
-	if exists {
-		info.userName = fmt.Sprintf("%v", username)
+	// User ID from custom:Id claim (no normalization needed)
+	if id, ok := claimString(token, "custom:Id"); ok {
+		info.userId = id
+	}
+
+	if username, ok := claimString(token, "cognito:username"); ok {
+		info.userName = username
 	}
 
 	// Display name from the 'name' claim (Cognito name attribute). Used when
 	// recording a member's name (create group / redeem invite); falls back to
 	// the login username if absent — mirrors the web client's
 	// `payload.name || payload['cognito:username']`.
-	name, exists := token.Get("name")
-	if exists {
-		info.name = fmt.Sprintf("%v", name)
+	if name, ok := claimString(token, "name"); ok {
+		info.name = name
 	}
 	if info.name == "" {
 		info.name = info.userName
 	}
 
 	// Check if user is approved
-	approved, exists := token.Get("custom:Approved")
-	if exists {
-		info.approved = fmt.Sprintf("%v", approved) == "true"
+	if approved, ok := claimString(token, "custom:Approved"); ok {
+		info.approved = approved == "true"
 	}
 
 	return &info
